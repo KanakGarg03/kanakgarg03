@@ -228,6 +228,59 @@ viewerType: "gallery",
     ]
   },
   {
+    title: "Skygaze × Yashobhoomi",
+    category: "graphic",
+    catLabel: "Event Promotion · Graphic Design",
+    year: "2026",
+    size: "lg",
+    description: "Created a multi-channel event campaign for Skygaze India, designing social media creatives, digital promotions, banners, and print assets.",
+    image: "assets/yashobhoomi/social-post-1.jpg",
+    viewer: true,
+    viewerType: "gallery",
+    viewerTitle: "Skygaze × Yashobhoomi",
+    images: [
+      "assets/yashobhoomi/social-post-1.jpg",
+      "assets/yashobhoomi/social-post-2.jpg",
+      "assets/yashobhoomi/social-post-3.jpg",
+      "assets/yashobhoomi/bookmyshow-1.jpg",
+      "assets/yashobhoomi/district-1.png",
+      "assets/yashobhoomi/banner.jpg",
+      "assets/yashobhoomi/standee.jpg",
+      "assets/yashobhoomi/printables.jpg.png"
+    ],
+    study: {
+      kicker: "Case study · Event Promotion",
+      role: "Social Media & Graphic Design",
+      type: "Event Promotion",
+      overview: "Promotional communication for a Skygaze India event at Yashobhoomi, developed across social media, event discovery platforms and physical event touchpoints.",
+      work: ["Social media", "Event discovery", "On-ground promotion", "Print & signage"],
+      sections: [
+        {
+          title: "Digital",
+          text: "Social media + BookMyShow + District",
+          cols: 3,
+          items: [
+            { src: "assets/yashobhoomi/social-post-1.jpg", label: "Social post", ar: "4/5" },
+            { src: "assets/yashobhoomi/social-post-2.jpg", label: "Social post", ar: "7/10" },
+            { src: "assets/yashobhoomi/social-post-3.jpg", label: "Social post", ar: "4/5" },
+            { src: "assets/yashobhoomi/bookmyshow-1.jpg", label: "BookMyShow creative", ar: "21/10" },
+            { src: "assets/yashobhoomi/district-1.png", label: "District creative", ar: "16/13" }
+          ]
+        },
+        {
+          title: "Physical",
+          text: "Banner + standee + print materials",
+          cols: 3,
+          items: [
+            { src: "assets/yashobhoomi/banner.jpg", label: "Event banner", ar: "16/10" },
+            { src: "assets/yashobhoomi/standee.jpg", label: "Standee", ar: "16/10" },
+            { src: "assets/yashobhoomi/printables.jpg.png", label: "Printables", ar: "4/6" }
+          ]
+        }
+      ]
+    }
+  },
+  {
     title: "Streetstyle",
     category: "graphic",
     catLabel: "Concept · E-commerce · Promotional Design",
@@ -441,6 +494,22 @@ const cardMeta = {
       "assets/thumbs/arc-social-3.webp"
     ]
   },
+
+  "Skygaze × Yashobhoomi": {
+    kicker: "Event Promotion · Skygaze India",
+    layout: "trio",
+    tags: [
+      "Social Media",
+      "Event Promotion",
+      "Print"
+    ],
+    tiles: [
+      "assets/yashobhoomi/social-post-1.jpg",
+      "assets/yashobhoomi/social-post-2.jpg",
+      "assets/yashobhoomi/banner.jpg"
+    ]
+  },
+
   "Presentations": {
     "kicker": "Editorial · Presentations",
     "layout": "trio",
@@ -536,12 +605,13 @@ function phMarkup(category, title){
 window.__phMarkup = phMarkup;
 
 /* ---------- render grids ---------- */
-// Titles shown as the curated 3-up grid on the homepage.
+// Titles shown as the curated grid on the homepage.
 // The full archive repeats these featured projects and includes every other project.
 const featuredTitles = [
   "Skygaze India Website",
   "DLF Website",
-  "Social Media Posts"
+  "Social Media Posts",
+  "Skygaze × Yashobhoomi"
 ];
 
 const indexed = projects.map((p, i) => ({ p, i }));
@@ -881,6 +951,10 @@ function openPostGallery(projectIndex, postIndex, slideIndex = 0){
 
 function openProjectGallery(projectIndex, slideIndex = 0){
   const project = projects[projectIndex];
+  if (project?.study){
+    openCase(project);
+    return;
+  }
   if (project?.postCollection){
     openPostsCollection(projectIndex);
     return;
@@ -1086,6 +1160,70 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeProjectGallery();
   if (e.key === "ArrowLeft") setProjectSlide(activeSlideIndex - 1);
   if (e.key === "ArrowRight") setProjectSlide(activeSlideIndex + 1);
+});
+
+
+/* ---------- case-study view (Skygaze × Yashobhoomi) ---------- */
+window.__missingTile = (img) => {
+  const f = img.closest("figure");
+  if (!f) return;
+  f.classList.add("is-missing");
+  f.innerHTML = `<span class="miss-label">${img.dataset.label || "Image"}</span><span class="miss-path">Add: ${img.getAttribute("src")}</span>`;
+};
+
+const caseModal = document.createElement("div");
+caseModal.className = "project-modal case-modal";
+caseModal.id = "caseModal";
+caseModal.setAttribute("aria-hidden", "true");
+caseModal.innerHTML = `
+  <div class="project-modal-backdrop" data-close-case></div>
+  <div class="project-modal-dialog case-dialog" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+    <header class="project-modal-head">
+      <div><p class="project-modal-kicker" id="caseKicker"></p><h2 id="caseTitle"></h2></div>
+      <button class="case-close" type="button" data-close-case aria-label="Close case study">×</button>
+    </header>
+    <div class="case-body" id="caseBody"></div>
+  </div>`;
+document.body.appendChild(caseModal);
+
+function figMarkup(it){
+  const ar = it.ar || "4/5";
+  if (it.type === "video"){
+    return `<figure class="case-fig" style="aspect-ratio:${ar}"><video src="${it.src}" poster="${it.poster || ""}" controls playsinline preload="none"></video></figure>`;
+  }
+  return `<figure class="case-fig" style="aspect-ratio:${ar}"><img src="${it.src}" alt="${it.label || ""}" data-label="${it.label || ""}" loading="lazy" decoding="async" onerror="window.__missingTile(this)"></figure>`;
+}
+
+function openCase(p){
+  const s = p.study;
+  document.getElementById("caseKicker").textContent = s.kicker;
+  document.getElementById("caseTitle").textContent = p.title;
+  const li = (a) => a.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("caseBody").innerHTML = `
+    ${s.sections.map(sec => `
+      <section class="case-section">
+        <h3>${sec.title}</h3>
+        ${sec.text ? `<p>${sec.text}</p>` : ""}
+        <div class="case-grid cols-${sec.cols || 3}">${sec.items.map(figMarkup).join("")}</div>
+      </section>`).join("")}`;
+  document.getElementById("caseBody").scrollTop = 0;
+  caseModal.classList.add("is-open");
+  caseModal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("project-modal-open");
+}
+
+function closeCase(){
+  caseModal.classList.remove("is-open");
+  caseModal.setAttribute("aria-hidden", "true");
+  caseModal.querySelectorAll("video").forEach(v => v.pause());
+  document.body.classList.remove("project-modal-open");
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close-case]")) closeCase();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && caseModal.classList.contains("is-open")) closeCase();
 });
 
 
