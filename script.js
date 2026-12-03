@@ -611,7 +611,6 @@ const featuredTitles = [
   "Skygaze India Website",
   "DLF Website",
   "Social Media Posts",
-  "Skygaze × Yashobhoomi"
 ];
 
 const indexed = projects.map((p, i) => ({ p, i }));
